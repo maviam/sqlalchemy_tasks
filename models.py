@@ -1,0 +1,34 @@
+from sqlalchemy import create_engine, Column, Integer, String, Boolean, ForeignKey, DateTime
+from sqlalchemy.orm import declarative_base
+
+Base = declarative_base()
+db = create_engine("sqlite:///tasks.db")
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column("id",Integer,primary_key=True,autoincrement=True)
+    username = Column("username",String,nullable=False)
+    profile = Column("profile",String,default="Technical Worker")
+    active = Column("active",Boolean,default=True)
+    
+    def __init__(self,username,profile="Technical Worker",active=True):
+        self.username = username
+        self.profile = profile
+        self.active = active
+        
+class Task(Base):
+    __tablename__ = "tasks"
+    id = Column("id",Integer,primary_key=True,autoincrement=True)
+    task = Column("task",String,nullable=False)
+    duration = Column("duration",Integer,nullable=False)
+    scheduled = Column("scheduled",DateTime)
+    user = Column("user",ForeignKey("users.id"))
+    state = Column("state",String,default="pending") # pending, running, finished
+    
+    def __init__(self,task,duration,scheduled,user,state="pending"):
+        self.task = task
+        self.duration = duration
+        self.scheduled = scheduled
+        self.user = user
+        self.state = state
+        
