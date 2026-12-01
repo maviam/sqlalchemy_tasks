@@ -1,8 +1,14 @@
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, ForeignKey, DateTime
+from sqlalchemy import create_engine, Column, Integer, String, Boolean, ForeignKey, DateTime, event
 from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
 db = create_engine("sqlite:///tasks.db")
+
+@event.listens_for(db, "connect")
+def enable_foreign_keys(dbapi_connection, connection_record):
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
 
 class User(Base):
     __tablename__ = "users"
