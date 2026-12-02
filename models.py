@@ -16,11 +16,12 @@ class User(Base):
     username = Column("username",String,nullable=False)
     profile = Column("profile",String,default="Technical Worker")
     active = Column("active",Boolean,default=True)
-    
-    def __init__(self,username,profile="Technical Worker",active=True):
+    admin = Column("admin",Boolean,default=False)
+    def __init__(self,username,profile="Technical Worker",active=True,admin="False"):
         self.username = username
         self.profile = profile
         self.active = active
+        self.admin = admin
         
 class Task(Base):
     __tablename__ = "tasks"
