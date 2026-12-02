@@ -1,8 +1,10 @@
 from sqlalchemy import create_engine, Column, Integer, String, Boolean, ForeignKey, DateTime, event
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import declarative_base,sessionmaker
 
 Base = declarative_base()
 db = create_engine("sqlite:///tasks.db")
+Session = sessionmaker(bind=db,autocommit=False)
+session = Session()
 
 @event.listens_for(db, "connect")
 def enable_foreign_keys(dbapi_connection, connection_record):
@@ -31,11 +33,25 @@ class Task(Base):
     scheduled = Column("scheduled",DateTime)
     user = Column("user",ForeignKey("users.id"))
     state = Column("state",String,default="pending") # pending, running, finished
-    
     def __init__(self,task,duration,scheduled,user,state="pending"):
         self.task = task
         self.duration = duration
         self.scheduled = scheduled
         self.user = user
         self.state = state
-        
+    
+    def save_task(self):
+        session.add(self)
+        session.commit()
+    
+    def update_task(self,task,duration,scheduled,user,state):
+        self.task = task
+        self.duration = duration
+        self.scheduled = scheduled
+        self.user = user
+        self.state = state
+        session.commit()
+    
+    def delete_task(self):
+        session.delete(self)
+        session.commit()

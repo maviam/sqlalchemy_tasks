@@ -1,6 +1,6 @@
 from models import User, db
 from sqlalchemy.orm import sessionmaker
-   
+
 def register_user(u: User):
     Session = sessionmaker(bind=db,autocommit=False)
     with Session() as session:
@@ -16,3 +16,5 @@ def register_user(u: User):
             except Exception as e:
                 session.rollback()
                 print(f"Error: {e}")
+            finally:
+                session.close()
